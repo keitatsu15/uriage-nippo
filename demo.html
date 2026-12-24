@@ -62,7 +62,7 @@
       }
     } catch (e) { /* 保存が使えないブラウザでは、空の状態で開く */ }
 
-    const bar = '<style>#gear{top:54px!important}</style><div id="demo-bar" style="background:#1f2937;color:#fff;font:13px/1.5 sans-serif;height:44px;box-sizing:border-box;padding:0 14px;display:flex;gap:14px;align-items:center;justify-content:center;white-space:nowrap">'
+    const bar = '<style>#gear{top:54px!important;left:max(12px,calc(max(4vw,16px,50% - 620px) - 4px))!important}</style><div id="demo-bar" style="background:#1f2937;color:#fff;font:13px/1.5 sans-serif;height:44px;box-sizing:border-box;padding:0 14px;display:flex;gap:14px;align-items:center;justify-content:center;white-space:nowrap">'
       + '<span><b>デモ版</b>　データは架空です</span>'
       + '<button type="button" id="demo-reset" style="font:inherit;color:#fff;background:none;border:1px solid #fff;border-radius:6px;padding:4px 10px;cursor:pointer">最初に戻す</button></div>'
       + '<script>document.getElementById("demo-reset").addEventListener("click",function(){try{localStorage.removeItem("' + KEY + '")}catch(e){}location.reload()})<\/script>';
