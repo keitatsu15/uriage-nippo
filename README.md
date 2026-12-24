@@ -7,6 +7,18 @@
 - **外部ライブラリなし**：1つのHTMLファイル（`index.html`）で動きます
 - **Androidアプリ版あり**：同じHTMLをWebViewで表示するAPKです
 
+## 画面
+
+店名と金額は、すべて見本です。
+
+| 毎日の入力 | 10日毎報告 | 月の集計 |
+|---|---|---|
+| <img src="docs/input.png" width="240" alt="毎日の入力画面。今日の売上、組数、客単価、人件費と記録の一覧"> | <img src="docs/ten-days.png" width="240" alt="10日毎報告の画面。10日ごとの総売上、現金、電子決済、人件費、客単価"> | <img src="docs/month.png" width="240" alt="月の集計画面。月の売上、経費、差引とカレンダー"> |
+
+### 出力したExcel
+
+<img src="docs/excel.png" width="760" alt="出力したExcelの日別売上シート。日ごとの売上、月の収支、イベントの集計">
+
 ## 主な機能
 
 - 複数店舗の切り替え、テーマの色
@@ -40,6 +52,7 @@
 | `uriage-nippo.apk` | Androidアプリ |
 | `android-app/` | アプリを作るためのファイル |
 | `tests/` | 動作確認のスクリプト |
+| `docs/` | この説明で使っている画面の写真 |
 
 ## 開発者向け
 
