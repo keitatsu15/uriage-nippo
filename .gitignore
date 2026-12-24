@@ -1,0 +1,11 @@
+# signing keys: never commit
+*.jks
+*.keystore
+*.p12
+
+# build / test output
+android-app/build/
+node_modules/
+*.xlsx
+*.png
+!android-app/res/**/*.png
