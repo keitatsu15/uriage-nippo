@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="jp.uriage.nippo" android:versionCode="87" android:versionName="9.9">
+    package="jp.uriage.nippo" android:versionCode="88" android:versionName="10.0">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
   <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
       android:allowBackup="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
