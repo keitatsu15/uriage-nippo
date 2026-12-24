@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>売上日報（デモ）</title>
+</head>
+<body>
+<p id="demo-msg" style="font-family:sans-serif;padding:24px">デモを読み込んでいます…</p>
+<script>
+// index.html を読み込み、見本データを入れて表示するデモページ。店名と金額はすべて架空です。
+// 保存先（KEY）は本体と別なので、本体に入力したデータには影響しません。
+(async () => {
+  const KEY = 'uriage-demo-v1', DAYKEY = 'uriage-demo-day';
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+  // 先月の1日から今日の営業日までの見本データ（朝7時までは前日の営業日）
+  function sample() {
+    let r = 20261, n = 0;
+    const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const between = (a, b, step) => Math.round((a + rnd() * (b - a)) / step) * step;
+    const id = () => 'd' + (n++).toString(36);
+    const today = new Date(); if (today.getHours() < 7) today.setDate(today.getDate() - 1);
+    today.setHours(0, 0, 0, 0);
+    const days = {};
+    const stores = [{ id: 'sdemo1', name: '本店', base: 12, wage: 26000 }, { id: 'sdemo2', name: '駅前店', base: 8, wage: 18000 }];
+    for (const s of stores) {
+      for (const d = new Date(today.getFullYear(), today.getMonth() - 1, 1); d <= today; d.setDate(d.getDate() + 1)) {
+        const w = d.getDay(), isToday = +d === +today;
+        if (w === 1 && !isToday) continue; // 月曜は定休日
+        const date = ymd(d), t0 = +d + 18 * 3600e3;
+        const o = { date, sid: s.id, slips: [], exp: [], memo: '', u: t0 };
+        const count = isToday ? 4 : Math.round(s.base * (w === 5 || w === 6 ? 1.5 : 1) + rnd() * 4);
+        for (let i = 0; i < count; i++) o.slips.push({ id: id(), a: between(2400, 9800, 100), s: '手', t: t0 + i * 900e3, p: rnd() < 0.45 ? 'e' : 'c' });
+        if (!isToday) o.exp.push({ id: id(), c: '人件費', a: s.wage + (w === 5 || w === 6 ? 6000 : 0), m: '', t: t0 });
+        if (!isToday && w === 6 && d.getDate() > 7 && d.getDate() <= 14) Object.assign(o, { ev: 'ライブ', evS: 60000, evP: 24, memo: 'ライブの日。満席でした' });
+        days[s.id + '_' + date] = o;
+      }
+      // 月末にまとめて入れる経費（先月分）
+      const last = new Date(today.getFullYear(), today.getMonth() - 1, 1), key = ymd(last).slice(0, 8) + '00';
+      const k = s.base / 12;
+      days[s.id + '_' + key] = { date: key, sid: s.id, slips: [], memo: '', u: +last, exp:
+        [['固定費', 180000, '家賃'], ['食材', 236400, ''], ['飲料', 98200, ''], ['雑費', 12800, '洗剤など']].map(([c, a, m]) => ({ id: id(), c, a: Math.round(a * k), m, t: +last })) };
+    }
+    return { day: ymd(today), data: { cfg: { stores: stores.map(({ id, name }) => ({ id, name })), last: 'sdemo1', cats: ['固定費', '食材', '飲料', '駐車場', '雑費', '交際費', 'その他'], cv: 2, events: ['ライブ', '貸切', '宴会', 'フェア', 'その他'], guided: 1, bk: Date.now() }, days } };
+  }
+
+  try {
+    const res = await fetch('index.html', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let html = await res.text();
+    const from = "const LS='uriage-v1'";
+    if (!html.includes(from)) throw new Error('保存先を切り替えられません');
+    html = html.replace(from, () => "const LS='" + KEY + "'");
+
+    // 初めて開いたときと、日付が変わったときは、見本データを入れ直す
+    try {
+      const s = sample();
+      if (!localStorage.getItem(KEY) || localStorage.getItem(DAYKEY) !== s.day) {
+        localStorage.setItem(KEY, JSON.stringify(s.data)); localStorage.setItem(DAYKEY, s.day);
+      }
+    } catch (e) { /* 保存が使えないブラウザでは、空の状態で開く */ }
+
+    const bar = '<style>#gear{top:54px!important}</style><div id="demo-bar" style="background:#1f2937;color:#fff;font:13px/1.5 sans-serif;height:44px;box-sizing:border-box;padding:0 14px;display:flex;gap:14px;align-items:center;justify-content:center;white-space:nowrap">'
+      + '<span><b>デモ版</b>　データは架空です</span>'
+      + '<button type="button" id="demo-reset" style="font:inherit;color:#fff;background:none;border:1px solid #fff;border-radius:6px;padding:4px 10px;cursor:pointer">最初に戻す</button></div>'
+      + '<script>document.getElementById("demo-reset").addEventListener("click",function(){try{localStorage.removeItem("' + KEY + '")}catch(e){}location.reload()})<\/script>';
+    html = html.replace('<title>売上日報</title>', '<title>売上日報（デモ）</title>').replace('<body>', () => '<body>' + bar);
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    document.getElementById('demo-msg').textContent = 'デモを開けませんでした。時間をおいて、もう一度開いてください。（' + e.message + '）';
+  }
+})();
+</script>
+</body>
+</html>
