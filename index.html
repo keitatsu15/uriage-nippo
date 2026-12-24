@@ -631,7 +631,7 @@ body,.card,header,#nav{transition:background-color .3s ease,color .3s ease,borde
       <input class="amt" id="t-cnt" inputmode="numeric" placeholder="0" autocomplete="off">
       <button class="btn pri" id="t-save" type="button">追加</button>
     </div>
-    <p class="shint">現金と電子決済の合計、その組数を入れて「追加」。何回かに分けて追加できます（組数はなくてもOK）。</p>
+    <p class="shint">現金と電子決済の合計、その組数を入れて「追加」。何回かに分けて追加できます（組数はなくてもOK）。イベントの参加者は、ここの組数に入れないでください。</p>
   </div>
   <div id="sp-exp" hidden>
     <div id="cats-wrap"><span class="fl">科目</span>
@@ -651,7 +651,7 @@ body,.card,header,#nav{transition:background-color .3s ease,color .3s ease,borde
       <div class="evf"><label class="fl" for="ev-p">参加人数</label><div class="yinp"><input id="ev-p" inputmode="numeric" placeholder="0" autocomplete="off" enterkeyhint="done"><span>人</span></div></div>
       <button class="btn pri wide evadd" id="ev-add" type="button">追加</button>
     </div>
-    <p class="shint" id="ev-hint">イベントを選び、売上と参加人数を入れて「追加」を押します。イベントの種類は「設定」で変えられます。</p>
+    <p class="shint" id="ev-hint">イベントを選び、売上と参加人数を入れて「追加」を押します。参加人数は1人を1組として組数に入ります。イベントの種類は「設定」で変えられます。</p>
   </div>
   <div id="sp-memo" hidden>
     <label class="fl" for="dmemo">この日のメモ</label>
@@ -669,7 +669,7 @@ body,.card,header,#nav{transition:background-color .3s ease,color .3s ease,borde
 <section id="v-ten" hidden>
   <div class="pnav"><button class="darr" id="tn-prev" type="button" aria-label="前の月"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="plabel" id="tnlabel" aria-label="月を選ぶ"></button><button class="darr" id="tn-next" type="button" aria-label="次の月"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="month" id="tnmonth" class="vh" tabindex="-1" aria-label="月"></div>
   <div id="tenlist"></div>
-  <p class="note hint">総売上には、伝票の合計とイベント売上が入ります。客単価は総売上÷組数です。</p>
+  <p class="note hint">総売上には、伝票の合計とイベント売上が入ります。組数には、イベントの参加人数（1人＝1組）も入ります。客単価は総売上÷組数です。</p>
 </section>
 
 <section id="v-month" hidden>
@@ -726,7 +726,7 @@ body,.card,header,#nav{transition:background-color .3s ease,color .3s ease,borde
     <p class="note" id="bk-last" style="margin-bottom:0"></p>
   </div>
   </div>
-  <p class="note" id="appver" style="text-align:center;margin:16px 0 8px">売上日報 9.9</p>
+  <p class="note" id="appver" style="text-align:center;margin:16px 0 8px">売上日報 10.0</p>
 </section>
 
 </div></main>
@@ -813,7 +813,7 @@ async function connect(){try{
 
 /* ---------- day ---------- */
 const day=(date=cur)=>days[K(date)]||(days[K(date)]={date,sid,slips:[],exp:[],memo:'',u:0});
-const tot=d=>{const s=d.slips.reduce((a,x)=>a+x.a,0)+(d.evS||0),e=d.exp.reduce((a,x)=>a+x.a,0);const man=typeof d.cnt==='number';const ep=d.slips.reduce((a,x)=>a+(x.p==='e'?x.a:0),0),cs=d.slips.reduce((a,x)=>a+(x.p==='e'?0:x.a),0);return{s,e,n:s-e,c:man?d.cnt:d.slips.reduce((a,x)=>a+(x.tot?(x.g||0):1),0),man,cs,ep}};
+const tot=d=>{const s=d.slips.reduce((a,x)=>a+x.a,0)+(d.evS||0),e=d.exp.reduce((a,x)=>a+x.a,0);const man=typeof d.cnt==='number';const ep=d.slips.reduce((a,x)=>a+(x.p==='e'?x.a:0),0),cs=d.slips.reduce((a,x)=>a+(x.p==='e'?0:x.a),0);return{s,e,n:s-e,c:man?d.cnt:autoCnt(d),man,cs,ep}};
 function renderDay(){
  const d=day();const t=tot(d);
  $('#date').max=bizToday();$('#date').value=cur;$('#dow').textContent=`（${DOW[parseD(cur).getDay()]}）`;
@@ -857,7 +857,10 @@ $('#slips').addEventListener('click',e=>{const sp=e.target.closest('[data-sp]');
  ask(`伝票${x0.n?`「${x0.n}」`:` #${i0+1}`}（${yen(x0.a)}）を削除しますか？`,null,'削除する',()=>{const d=day(date);const i=d.slips.findIndex(x=>x.id===id);if(i<0)return;const x=d.slips[i];d.slips.splice(i,1);const sib=x.g?totPair(d,x):null;if(sib)sib.g=(sib.g||0)+x.g;const dc=x.tot?(sib?0:(x.g||0)):1,oc=d.cnt;if(typeof d.cnt==='number')d.cnt=Math.max(0,d.cnt-dc);touch(date);renderDay();
  toast(`${yen(x.a)} を削除しました${sib?`（${x.g}組は${sib.p==='e'?'電子決済':'現金'}の合計に移しました）`:''}`,()=>{const d2=day(date);if(sib){const y=d2.slips.find(z=>z.id===sib.id);if(y){y.g-=x.g;if(!y.g)delete y.g}}d2.slips.splice(i,0,x);if(typeof oc==='number')d2.cnt=oc;touch(date);renderDay()})},true)});
 var expMode='day';
-function autoCnt(d){return d.slips.reduce((a,x)=>a+(x.tot?(x.g||0):1),0)}
+/* 組数の自動計算：伝票・合計の組数＋イベントの参加人数（1人＝1組） */
+function autoCnt(d){return d.slips.reduce((a,x)=>a+(x.tot?(x.g||0):1),0)+(d.evP||0)}
+/* 組数を手で直した日は、参加人数が変わった分だけ組数も増減する */
+function addP(d,n){if(n&&typeof d.cnt==='number')d.cnt=Math.max(0,d.cnt+n)}
 function totPair(d,x){return x.tot?d.slips.find(y=>y!==x&&y.tot&&y.p!==x.p&&Math.abs((y.t||0)-(x.t||0))===1):null}
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){curCat=b.dataset.cat;renderDay();const i=$('#exp-in');i.focus({preventScroll:true});try{i.select()}catch(_){}}});
 $('#exp-add').addEventListener('click',()=>{const inp=$('#exp-in');const a=numOf(inp.value);if(a==null||a===0){inp.focus();return}
@@ -871,7 +874,7 @@ $('#cnt-edit').addEventListener('click',()=>{const d=day(),date=cur,old=typeof d
  ask(`この日の組数を入れてください（自動の計算では${auto}組）。空にして保存すると自動の計算に戻ります。`,old==null?String(auto):String(old),'保存',v=>{
   v=String(v).trim();const n=v===''?null:numOf(v);if(v!==''&&(n==null||n<0)){toast('数字で入れてください');return}
   const d2=day(date);if(n==null||(n===autoCnt(d2)&&old==null))delete d2.cnt;else d2.cnt=Math.round(n);touch(date);renderDay();
-  toast(n==null?'組数を伝票の数に戻しました':`組数を${Math.round(n)}組にしました`,()=>{const d3=day(date);if(old==null)delete d3.cnt;else d3.cnt=old;touch(date);renderDay()})});
+  toast(n==null?'組数を自動の計算に戻しました':`組数を${Math.round(n)}組にしました`,()=>{const d3=day(date);if(old==null)delete d3.cnt;else d3.cnt=old;touch(date);renderDay()})});
  $('#dinput').inputMode='numeric'});
 $('#dmemo').addEventListener('input',e=>{day().memo=e.target.value;touch(cur)});
 $('#date').addEventListener('change',e=>{if(e.target.value){if(e.target.value>bizToday()){e.target.value=cur;toast('今日より先の日は開けません');return}cur=e.target.value;renderDay();fadeThru('#v-day .dfigs,#v-day .rec');e.target.classList.remove('showdate')}});
@@ -883,7 +886,7 @@ const openSheet=m=>{if(m==='mexp'){expMode='month';m='exp'}else if(m==='exp')exp
  if(m==='ev'){renderEvs();renderEvAmts()}
  const dl=$('#sheet');if(!dl.open)dl.showModal();if(m!=='ev')setTimeout(()=>$({slip:'#slip-in',exp:'#exp-in',memo:'#dmemo',tot:'#t-cs'}[m]).focus(),60)};
 function renderEvAmts(){const d=day(),on=!!d.ev;$('#ev-amts').hidden=!on;$('#ev-s').value=d.evS?String(d.evS):'';$('#ev-p').value=d.evP?String(d.evP):''}
-function evAmt(key,el,comp){const v=digits(el.value);if(!comp&&el.value!==v)el.value=v;const d=day();if(v)d[key]=Math.min(+v,999999999);else delete d[key];touch(cur);renderDay()}
+function evAmt(key,el,comp){const v=digits(el.value);if(!comp&&el.value!==v)el.value=v;const d=day(),p0=d.evP||0;if(v)d[key]=Math.min(+v,999999999);else delete d[key];addP(d,(d.evP||0)-p0);touch(cur);renderDay()}
 [['#ev-s','evS'],['#ev-p','evP']].forEach(([q,k])=>{$(q).addEventListener('input',e=>evAmt(k,e.target,e.isComposing));$(q).addEventListener('compositionend',e=>evAmt(k,e.target))});
 $('#ev-s').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ev-p').focus()}});
 $('#ev-p').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ev-add').click()}});
@@ -893,10 +896,10 @@ function renderEvs(){const v=day().ev||'';const list=[...new Set([...(cfg.events
 $('#ev-open').addEventListener('click',()=>openSheet('ev'));
 $('#slips').addEventListener('click',e=>{if(e.target.closest('[data-evrow]'))openSheet('ev')});
 $('#slips').addEventListener('keydown',e=>{const r=e.key==='Enter'&&e.target.closest('[data-evrow]');if(r){e.preventDefault();r.click()}});
-$('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const date=cur,d=day(),old=d.ev||'',oS=d.evS,oP=d.evP,oL=d.evL,v=b.dataset.ev;
- if(v)d.ev=v;else{delete d.ev;delete d.evS;delete d.evP}touch(date);renderDay();
+$('#evs').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const date=cur,d=day(),old=d.ev||'',oS=d.evS,oP=d.evP,oC=d.cnt,v=b.dataset.ev;
+ if(v)d.ev=v;else{addP(d,-(d.evP||0));delete d.ev;delete d.evS;delete d.evP}touch(date);renderDay();
  if(v){renderEvs();renderEvAmts();if(!old)setTimeout(()=>$('#ev-s').focus(),60)}else $('#sheet').close();
- toast(v?`イベント「${v}」にしました`:'イベントを外しました',()=>{const d2=day(date);if(old)d2.ev=old;else delete d2.ev;if(oS)d2.evS=oS;else delete d2.evS;if(oP)d2.evP=oP;else delete d2.evP;touch(date);renderDay();if($('#sheet').open&&!$('#sp-ev').hidden){renderEvs();renderEvAmts()}})});
+ toast(v?`イベント「${v}」にしました`:'イベントを外しました',()=>{const d2=day(date);if(!v&&typeof oC==='number')d2.cnt=oC;else addP(d2,(oP||0)-(d2.evP||0));if(old)d2.ev=old;else delete d2.ev;if(oS)d2.evS=oS;else delete d2.evS;if(oP)d2.evP=oP;else delete d2.evP;touch(date);renderDay();if($('#sheet').open&&!$('#sp-ev').hidden){renderEvs();renderEvAmts()}})});
 $('#open-slip').addEventListener('click',()=>openSheet(inMode()==='day'?'tot':'slip'));
 $('#open-exp').addEventListener('click',()=>openSheet('exp'));
 $('#memo-open').addEventListener('click',()=>openSheet('memo'));
@@ -1343,7 +1346,7 @@ document.addEventListener('visibilitychange',rollDay);addEventListener('focus',r
 
 /* ===== 使い方ガイド ===== */
 function guideSteps(){const day=cfg.inMode==='day';return[
- ['毎日の入力','営業が終わったら「伝票入力」の画面で入力します。',`<ol>${day?'<li><b>「合計の追加」</b>を押し、<b>現金・電子決済の合計と組数</b>を入れて「追加」。何回かに分けて追加できます。</li>':'<li><b>「＋ 伝票を追加」</b>を押し、伝票の合計金額を入れて「追加」。続けて次の伝票も入れられます。</li><li>現金か電子決済かを、上のボタンで選びます。</li>'}<li><b>「＋ 人件費」</b>で、その日の人件費を入れます。</li><li>イベントの日は「イベント」から選びます。</li></ol><p class="gnote">深夜0時を過ぎても、朝7時までは前日の営業日として入力されます。</p>`],
+ ['毎日の入力','営業が終わったら「伝票入力」の画面で入力します。',`<ol>${day?'<li><b>「合計の追加」</b>を押し、<b>現金・電子決済の合計と組数</b>を入れて「追加」。何回かに分けて追加できます。</li>':'<li><b>「＋ 伝票を追加」</b>を押し、伝票の合計金額を入れて「追加」。続けて次の伝票も入れられます。</li><li>現金か電子決済かを、上のボタンで選びます。</li>'}<li><b>「＋ 人件費」</b>で、その日の人件費を入れます。</li><li>イベントの日は「イベント」から選びます。参加人数は1人を1組として数えます。</li></ol><p class="gnote">深夜0時を過ぎても、朝7時までは前日の営業日として入力されます。</p>`],
  ['間違えたとき','入力したあとでも直せます。',`<ol><li>金額の<b>数字をタップ</b>すると、金額を直せます。</li><li>右の<b>✕</b>で削除できます（確認が出ます）。</li><li>直したり消したりした直後は、下に出る<b>「元に戻す」</b>で取り消せます。</li><li>前の日は、日付の横の<b>「‹」</b>で戻って直します。</li></ol>`],
  ['月末にすること','月が終わったら、次の順に進めます。',`<ol><li><b>「経費入力」</b>で、レシートを見ながら科目ごとに経費を入れます。</li><li><b>「月の集計」</b>で数字を確認します。</li><li><b>「Excelファイルで保存」</b>を押します。その月は<b>「締め済み」</b>になります。</li></ol><p class="gnote">締め済みの月を変えようとすると確認が出ます。変えたときは、Excelをもう一度保存してください。</p>`],
  ['バックアップ','データはこのスマホの中だけに保存されています。',`<ol><li>月に1回、<b>「設定」→「バックアップを保存」</b>を押します。</li><li>できたファイルを<b>Googleドライブなど、スマホの外</b>に保存します。</li><li>機種変更のときは、新しいスマホで「設定」→「バックアップから復元」を使います。</li></ol><p class="gnote">アプリを消したり、スマホのデータを削除したりすると、記録も消えます。この説明は「設定」→「使い方を見る」でいつでも見られます。</p>`]]}
