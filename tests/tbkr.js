@@ -1,0 +1,14 @@
+const {chromium,devices}=require('playwright');const fs=require('fs');const S='./';(async()=>{const b=await chromium.launch();
+const mk=async()=>{const c=await b.newContext({...devices['Pixel 7'],acceptDownloads:true});await c.addInitScript(()=>{const o=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.id==='guide')return;return o.call(this)}});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(500);return p};
+const p=await mk();
+if(!(await p.isVisible('#s-new')))await p.click('#s-open');await p.fill('#s-new','本店');await p.keyboard.press('Enter');await p.waitForTimeout(700);await p.click('[data-pick]');await p.waitForTimeout(800);
+await p.click('#gear');await p.waitForTimeout(300);await p.click('[data-inm="day"]');await p.click('#gear');await p.waitForTimeout(400);
+await p.click('#open-slip');await p.waitForTimeout(400);await p.fill('#t-cs','30000');await p.fill('#t-ep','10000');await p.fill('#t-cnt','8');await p.click('#t-save');await p.waitForTimeout(700);
+await p.click('#ev-open');await p.waitForTimeout(400);await p.click('#evs [data-ev]:not([data-ev=""])');await p.waitForTimeout(300);await p.fill('#ev-s','5000');await p.fill('#ev-p','25');await p.click('#ev-add');await p.waitForTimeout(700);
+const before=[await p.textContent('#f-cnt'),await p.textContent('#f-sales')];console.log('before',before);
+await p.click('#gear');await p.waitForTimeout(400);
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#bk-save')]);const f=S+'bk_test.json';await dl.saveAs(f);
+const p2=await mk();await p2.setInputFiles('#bk-load',f);await p2.waitForTimeout(800);console.log('toast',await p2.textContent('#toast'));
+await p2.click('[data-pick]').catch(async()=>{await p2.click('#gear');await p2.waitForTimeout(300);await p2.click('#gear');await p2.waitForTimeout(300);await p2.click('[data-pick]')});await p2.waitForTimeout(800);
+console.log('after',await p2.textContent('#f-cnt'),await p2.evaluate(()=>{const d=Object.values(JSON.parse(localStorage.getItem('uriage-v1')).days)[0];return JSON.stringify({evP:d.evP,g:d.slips.map(x=>x.g||0),tot:d.slips.map(x=>x.tot||0)})}),await p2.textContent('#f-sales'),'|',(await p2.textContent('#slips')).replace(/\s+/g,' ').slice(0,200));
+console.log('ERRS',JSON.stringify(p.errs.concat(p2.errs)));await b.close()})();

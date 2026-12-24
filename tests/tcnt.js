@@ -1,0 +1,13 @@
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();
+const c=await b.newContext({...devices['Pixel 7']});await c.addInitScript(()=>{const o=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.id==='guide')return;return o.call(this)}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(500);
+if(!(await p.isVisible('#s-new')))await p.click('#s-open');await p.fill('#s-new','本店');await p.keyboard.press('Enter');await p.waitForTimeout(700);if(await p.isVisible('[data-pick]'))await p.click('[data-pick]');await p.waitForTimeout(800);
+await p.click('#open-slip');await p.waitForTimeout(400);for(const a of ['1000','2000','3000']){await p.fill('#slip-in',a);await p.keyboard.press('Enter');await p.waitForTimeout(150)}await p.click('#sh-close');await p.waitForTimeout(400);
+console.log('auto',await p.textContent('#f-cnt'));
+const del=async()=>{await p.click('#slips [data-ds] >> nth=0');await p.waitForTimeout(300);await p.click('#dyes');await p.waitForTimeout(700)};
+await del();console.log('auto after del',await p.textContent('#f-cnt'));await p.click('#tundo');await p.waitForTimeout(400);console.log('undo',await p.textContent('#f-cnt'));
+await p.click('#cnt-edit');await p.waitForTimeout(300);await p.fill('#dinput','7');await p.click('#dyes');await p.waitForTimeout(500);console.log('manual',await p.textContent('#f-cnt'));
+await del();console.log('manual after del',await p.textContent('#f-cnt'));await p.click('#tundo');await p.waitForTimeout(400);console.log('undo',await p.textContent('#f-cnt'));
+await p.click('#open-slip');await p.waitForTimeout(400);await p.fill('#slip-in','500');await p.keyboard.press('Enter');await p.waitForTimeout(300);console.log('manual after add',await p.textContent('#f-cnt'));
+await p.click('#sh-undo');await p.waitForTimeout(300);await p.click('#sh-close');await p.waitForTimeout(400);console.log('undo add',await p.textContent('#f-cnt'));
+console.log('ERRS',JSON.stringify(errs));await b.close()})();

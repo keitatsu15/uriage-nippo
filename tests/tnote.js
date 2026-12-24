@@ -1,0 +1,6 @@
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['Pixel 7']});await c.addInitScript(()=>{const o=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.id==='guide')return;return o.call(this)}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(500);
+if(!(await p.isVisible('#s-new')))await p.click('#s-open');await p.fill('#s-new','本店');await p.keyboard.press('Enter');await p.waitForTimeout(700);if(await p.isVisible('[data-pick]'))await p.click('[data-pick]');await p.waitForTimeout(600);
+await p.click('#t-exp');await p.waitForTimeout(500);await p.click('#mexp-open');await p.waitForTimeout(450);await p.click('#cats [data-cat]');await p.keyboard.type('12000');await p.keyboard.press('Enter');await p.waitForTimeout(500);await p.click('#sh-close');await p.waitForTimeout(500);
+console.log(await p.$eval('#expcard',e=>[...e.children].map(x=>x.id||x.className||x.tagName).join(' > ')));
+await (await p.$('#expcard')).screenshot({path:'./exp-note.png'});console.log('errors',errs);await b.close()})();

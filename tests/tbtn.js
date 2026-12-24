@@ -1,0 +1,6 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();for(const dev of ['Pixel 7','iPhone SE']){const c=await b.newContext({...devices[dev]});await c.addInitScript(()=>{const o=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.id==='guide')return;return o.call(this)}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html');await p.fill('#s-new','本店');await p.click('#s-add');await p.waitForTimeout(300);await p.click('.store .pick');await p.waitForTimeout(400);await p.click('#t-exp');await p.waitForTimeout(500);
+const r=await p.evaluate(()=>{const c=document.querySelector('#expcard').getBoundingClientRect(),b=document.querySelector('#mexp-open').getBoundingClientRect(),h=document.querySelector('#expcard h3 ').getBoundingClientRect();return {cardRight:c.right,btnRight:b.right,btnTop:b.top-c.top}});console.log(dev,JSON.stringify(r));
+if(dev==='Pixel 7')await p.locator('#expcard').screenshot({path:'./btn.png'});
+await p.click('#mexp-open');await p.waitForTimeout(300);console.log(' opens',await p.textContent('#sh-title'));console.log(' errs',errs);await c.close()}await b.close()})();
