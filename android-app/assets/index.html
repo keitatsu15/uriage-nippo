@@ -482,7 +482,7 @@ body.fit .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
 @media(max-height:760px){#v-ten .pnav{margin-top:4px;margin-bottom:6px}.tenc{padding:10px 12px;margin-bottom:8px}.tenmain{margin:3px 0 4px}.tenmain b{font-size:21px}.tencum{margin-top:6px;padding:5px 10px}#v-ten .hint{display:none}}
 @media(max-height:620px){.tenc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}.tenh{grid-column:1}.tenh small{display:none}.tenmain{grid-column:2;margin:0}.tenmain span{display:none}.tenmain b{font-size:20px}.tenrows,.tencum{grid-column:1/-1}.tenrows div{padding-top:4px}.tenrows{margin-top:4px}}
 /* fixed settings button, top-left */
-#gear{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top));left:max(12px,calc(50% - 560px));width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0001}
+#gear{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top));left:max(12px,calc(max(4vw,16px,50% - 620px) - 4px));width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0001}
 #gear .g-back{display:none}body.onset #gear .g-set{display:none}body.onset #gear .g-back{display:block}
 #gear.gdot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:light-dark(#d4140c,#ff6b5f);border:2px solid var(--card)}
 body.onset #gear::after{display:none}
@@ -726,7 +726,7 @@ body,.card,header,#nav{transition:background-color .3s ease,color .3s ease,borde
     <p class="note" id="bk-last" style="margin-bottom:0"></p>
   </div>
   </div>
-  <p class="note" id="appver" style="text-align:center;margin:16px 0 8px">売上日報 10.0</p>
+  <p class="note" id="appver" style="text-align:center;margin:16px 0 8px">売上日報 10.1</p>
 </section>
 
 </div></main>
